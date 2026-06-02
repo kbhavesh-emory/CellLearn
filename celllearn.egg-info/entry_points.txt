@@ -1,0 +1,2 @@
+[console_scripts]
+celllearn = celllearn.cli:main

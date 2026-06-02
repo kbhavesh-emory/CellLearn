@@ -1,0 +1,12 @@
+2026-06-02 10:01:50 | INFO    | celllearn | === Stage 1: harvest ===
+2026-06-02 10:01:50 | INFO    | celllearn | === Stage 2: dataset ===
+2026-06-02 10:02:20 | INFO    | celllearn | === Stage 4: train ===
+2026-06-02 10:04:12 | INFO    | celllearn | === Stage 7: index ===
+2026-06-02 10:04:13 | INFO    | celllearn | === Stages 6/9/8: 69b8863371869a7386223fdd ===
+2026-06-02 11:22:11 | INFO    | celllearn | 69b8863371869a7386223fdd detections by class: {'cell': 5000}
+2026-06-02 11:49:18 | INFO    | celllearn | cached 183 detections -> /nashome/bhavesh/mlwork/ROI-BDSA/runs/detections/69b8863371869a7386223fdd.json
+2026-06-02 11:49:18 | INFO    | celllearn | 69b8863371869a7386223fdd detections by class: {'cell': 183}
+2026-06-02 11:53:43 | INFO    | celllearn | cached 183 detections -> /nashome/bhavesh/mlwork/ROI-BDSA/runs/detections/69b8863371869a7386223fdd.json
+2026-06-02 11:53:43 | INFO    | celllearn | 69b8863371869a7386223fdd detections by class: {'cell': 183}
+2026-06-02 12:25:31 | INFO    | celllearn | cached 39161 detections -> /nashome/bhavesh/mlwork/ROI-BDSA/runs/detections/69b8863371869a7386223fdd.json
+2026-06-02 12:25:31 | INFO    | celllearn | 69b8863371869a7386223fdd detections by class: {'cell': 39161}

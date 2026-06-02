@@ -1,0 +1,99 @@
+# celllearn — default configuration
+# Override any key from the CLI: `celllearn <cmd> --set model.encoder=uni data.patch_size=256`
+
+project:
+  name: celllearn
+  root: /nashome/bhavesh/mlwork/ROI-BDSA
+  work_dir: ${project.root}/runs           # all artifacts (datasets, models, logs, index)
+  seed: 42
+
+bdsa:
+  api_url: http://bdsa.pathology.emory.edu:8080/api/v1
+  api_key_env: BDSA_API_KEY                # preferred: export BDSA_API_KEY=...
+  api_key: "ubZivjIYXmFfzj88ZBIW0nHwqmXttYeFIsQOa0Iv"   # dev fallback only — move to env
+
+data:
+  # slides already annotated by a human -> ground truth
+  gt_item_ids:
+    - 69b8866d71869a7386223fe2            # E19-139_3_ptdp.svs (roi1 = circles)
+  # unseen slides to run inference on
+  unknown_item_ids:
+    - 69b8863371869a7386223fdd            # E19-139_1_ptdp.svs
+  patch_size: 128                          # patch edge in base (level-0) pixels
+  work_downsample: 2                       # render/extract at 1/this for speed
+  default_radius: 12.0                     # fallback circle radius (base px)
+  negatives_per_slide: 300                 # mined background/negative patches per GT slide
+  neg_min_dist: 150                        # min base-px distance of a negative from any positive
+  classes_root: ${project.work_dir}/dataset
+  splits: {train: 0.70, val: 0.15, test: 0.15}
+  # label -> class folder mapping; annotation 'label.value' or name is normalised against this
+  positive_classes: [cell, lymphocyte, tumor, stroma, necrosis]
+  negative_classes: [background, artifact, empty]
+  default_positive_class: cell
+
+augment:
+  backend: albumentations                  # albumentations | monai | torch
+  train: true
+  rotate: true
+  flip: true
+  random_crop: true
+  brightness: 0.2
+  contrast: 0.2
+  color_jitter: 0.1
+  gauss_noise: true
+  stain_norm: macenko                      # macenko | reinhard | none  (HistomicsTK)
+  stain_perturb: true                      # H&E stain perturbation (augmentation)
+
+model:
+  encoder: phikon                          # uni | conch | virchow | phikon | dinov2 | resnet50
+  hf_token_env: HF_TOKEN                   # required for gated UNI/CONCH/Virchow
+  head: linear                             # linear | mlp
+  freeze_encoder: true                     # true=transfer/linear-probe, false=full fine-tune
+  finetune_lr: 1.0e-5
+  head_lr: 1.0e-3
+  weight_decay: 1.0e-4
+  epochs: 20
+  batch_size: 64
+  grad_accum: 1
+  amp: true                                # mixed precision
+  torch_compile: true                      # torch.compile the encoder
+  num_workers: 8
+  ckpt_dir: ${project.work_dir}/models
+
+detection:
+  engine: blob_foundation                  # cellvit | hovernet | stardist | maskrcnn | blob_foundation
+  proposal_threshold: 0.12                 # blob_log response threshold (proposal recall)
+  per_tile_cap: 200                        # max proposals classified per tile
+  classify_threshold: 0.5                  # keep detections with prob >= this
+
+inference:
+  tile_size: 1024                          # base px (512 / 1024 typical)
+  overlap: 0.10                            # fractional tile overlap
+  tissue_thumb_width: 2000
+  nms_iou: 0.30
+  fusion: wbf                              # nms | wbf | none
+  max_cells: 5000
+  batch_size: 256
+
+similarity:
+  backend: faiss                           # faiss | numpy
+  metric: cosine                           # cosine | l2
+  index_path: ${project.work_dir}/faiss/cells.index
+  meta_path: ${project.work_dir}/faiss/cells.meta.json
+  top_k: 20
+
+active_learning:
+  low_conf: 0.50                           # below this -> ignore / hard negative
+  high_conf: 0.85                          # [low_conf, high_conf) -> send for human review
+  review_prefix: Review_Cell
+  max_review: 200
+
+upload:
+  name_template: "AI_{cls}_v{version}"     # -> AI_Cell_v1, AI_Tumor_v1, ...
+  model_version: 1
+  color: "rgb(0,160,0)"
+  line_width: 2
+
+logging:
+  level: INFO
+  dir: ${project.work_dir}/logs

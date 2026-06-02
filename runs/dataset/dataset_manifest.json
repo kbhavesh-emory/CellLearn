@@ -1,0 +1,23 @@
+{
+  "root": "/nashome/bhavesh/mlwork/ROI-BDSA/runs/dataset",
+  "patch_size": 128,
+  "classes": [
+    "background",
+    "cell"
+  ],
+  "counts": {
+    "train": {
+      "cell": 21,
+      "background": 210
+    },
+    "val": {
+      "cell": 4,
+      "background": 45
+    },
+    "test": {
+      "cell": 5,
+      "background": 45
+    }
+  },
+  "total": 330
+}

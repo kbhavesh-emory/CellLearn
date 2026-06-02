@@ -1,0 +1,23 @@
+services:
+  celllearn:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: celllearn:1.0.0
+    environment:
+      - BDSA_API_KEY=${BDSA_API_KEY:?set BDSA_API_KEY in your shell or .env}
+      - HF_TOKEN=${HF_TOKEN:-}            # needed for gated UNI/CONCH/Virchow
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - ../configs:/workspace/configs
+      - ./runs:/workspace/runs            # datasets, models, faiss index, logs
+      - ./cache:/cache                    # HF / torch weight cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # override the command, e.g.:  docker compose run --rm celllearn train
+    command: ["run"]
